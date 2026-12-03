@@ -31,9 +31,10 @@ TEST(IP_TEST, FILTER) {
         }
     };
 
-    IP_pool<4> ip_filter = ip_pool.filter([](const IP<4>& ip) { return ip.get_data()[0] == 101; });
+    ip_pool.sort();
+    IP_pool<4> ip_filter = ip_pool.filter(101);
     bool cond = (ip_filter.get_data().size() == 1) &&
-         ip_filter.get_data()[0].get_data() == ip_pool.get_data()[0].get_data();
+         ip_filter.get_data()[0].get_data() == std::array<uint8_t, 4>{101, 123, 11, 10};
     EXPECT_TRUE(cond);
 }
 
@@ -47,13 +48,9 @@ TEST(IP_TEST, FILTER) {
 //     ip_pool.sort();
 
 //     /* first filtration */
-//     IP_pool<4> ip_pool_1 = ip_pool.filter([](const IP<4>& ip) { return ip.get_data()[0] == 1; });
-//     IP_pool<4> ip_pool_2 = ip_pool.filter([](const IP<4>& ip) { return (ip.get_data()[0] == 46 &&
-//                                                                         ip.get_data()[1] == 70); });
-//     IP_pool<4> ip_pool_3 = ip_pool.filter([](const IP<4>& ip) { return (ip.get_data()[0] == 46 ||
-//                                                                         ip.get_data()[1] == 46 ||
-//                                                                         ip.get_data()[2] == 46 ||
-//                                                                         ip.get_data()[3] == 46); });
+//     IP_pool<4> ip_pool_1 = ip_pool.filter(1);
+//     IP_pool<4> ip_pool_2 = ip_pool.filter(46, 70);
+//     IP_pool<4> ip_pool_3 = ip_pool.filter_any(46);
 
 //     std::ostringstream oss;
 //     oss << ip_pool << ip_pool_1 << ip_pool_2 << ip_pool_3;

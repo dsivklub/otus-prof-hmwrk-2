@@ -11,8 +11,6 @@
 #include <stdexcept>
 #include "handlers.h"
 
-using IP_container = std::array<std::string, 4>;
-
 template<size_t SIZE>
 class IP {
 public:
@@ -128,11 +126,66 @@ public:
     }
 
     /* filter all values of ip  */
-    template<typename Predicate>
-    IP_pool<SIZE> filter(Predicate pred) const {
+    IP_pool<SIZE> filter(std::vector<int> list) const {
         std::vector<IP<SIZE>> data_filter{};
-        std::copy_if(m_data.begin(), m_data.end(), std::back_inserter(data_filter), pred);
-        return IP_pool<SIZE>{std::move(data_filter)}; /* create new pool under new filtration data */
+        int idx_first = 0; int idx_second = m_data.size();
+        int l = -1; int r = -1;
+        uint8_t target = 0;
+
+        for (size_t i = 0; i < list.size(); i++) {
+            target = static_cast<uint8_t>(list[i]);
+            // ищем в учаске, который нашли на предыдущем шаге
+            // (сужаем поиск)
+            l = idx_first; r = idx_second;
+
+            /* find first index */
+            while (l < r) {
+                int m = l + (r - l) / 2;
+                if (m_data[m].get_data()[i] > target) {
+                    l = m + 1;
+                } else {
+                    r = m;
+                }
+            }
+            idx_first = l;
+
+            /* find last index */
+            l = idx_first; r = idx_second;
+            while (l < r) {
+                int m = l + (r - l) / 2;
+
+                if (m_data[m].get_data()[i] < target) {
+                    r = m;
+                } else {
+                    l = m + 1;
+                }
+            }
+            idx_second = l;
+
+            if (idx_first == idx_second) {
+                return IP_pool<SIZE>{};
+            }
+        }
+        std::copy(m_data.begin() + idx_first, m_data.begin() + idx_second,
+            std::back_inserter(data_filter));
+
+        return IP_pool<SIZE>{std::move(data_filter)};
+    }
+
+    template<typename... Args>
+    IP_pool<SIZE> filter(int first, Args... args) const {
+        return filter(std::initializer_list<int>{first, args...});
+    }
+
+    IP_pool<SIZE> filter_any(int value) {
+        std::vector<IP<SIZE>> data_filter{};
+        for (size_t i = 0; i < m_data.size(); i++) {
+            const auto ip_data = m_data[i].get_data();
+            if (std::find(ip_data.begin(), ip_data.end(), value) != ip_data.end()) {
+                data_filter.push_back(IP<SIZE>{std::move(ip_data)});
+            }
+        }
+        return IP_pool<SIZE>{std::move(data_filter)};
     }
 
     friend std::istream& operator>>(std::istream& is, IP_pool& ip_pool) {
