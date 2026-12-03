@@ -20,7 +20,7 @@ int main(int argc, char const *argv[]) {
         IP_pool<4> ip_pool_3 = ip_pool.filter_any(46);
 
         /* print data in CLI */
-        std::cout << ip_pool_1 << ip_pool_2 << ip_pool_3;
+        std::cout << ip_pool << ip_pool_1 << ip_pool_2 << ip_pool_3;
     } catch(const std::exception &e) {
         std::cout << e.what() << std::endl;
     }
