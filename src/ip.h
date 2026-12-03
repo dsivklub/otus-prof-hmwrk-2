@@ -128,46 +128,29 @@ public:
     /* filter all values of ip  */
     IP_pool<SIZE> filter(std::vector<int> list) const {
         std::vector<IP<SIZE>> data_filter{};
-        int idx_first = 0; int idx_second = m_data.size();
+        auto it_first = m_data.begin(); auto it_second = m_data.end();
         int l = -1; int r = -1;
         uint8_t target = 0;
 
         for (size_t i = 0; i < list.size(); i++) {
             target = static_cast<uint8_t>(list[i]);
+
             // ищем в учаске, который нашли на предыдущем шаге
             // (сужаем поиск)
-            l = idx_first; r = idx_second;
+            it_first = std::lower_bound(it_first, it_second, target,
+                [i](const IP<SIZE>& ip, int val) {
+                    return ip.get_data()[i] > val;
+            });
+            it_second = std::upper_bound(it_first, it_second, target,
+                [i](int val, const IP<SIZE>& ip) {
+                    return val > ip.get_data()[i];
+            });
 
-            /* find first index */
-            while (l < r) {
-                int m = l + (r - l) / 2;
-                if (m_data[m].get_data()[i] > target) {
-                    l = m + 1;
-                } else {
-                    r = m;
-                }
-            }
-            idx_first = l;
-
-            /* find last index */
-            l = idx_first; r = idx_second;
-            while (l < r) {
-                int m = l + (r - l) / 2;
-
-                if (m_data[m].get_data()[i] < target) {
-                    r = m;
-                } else {
-                    l = m + 1;
-                }
-            }
-            idx_second = l;
-
-            if (idx_first == idx_second) {
+            if (it_first == it_second) {
                 return IP_pool<SIZE>{};
             }
         }
-        std::copy(m_data.begin() + idx_first, m_data.begin() + idx_second,
-            std::back_inserter(data_filter));
+        std::copy(it_first, it_second, std::back_inserter(data_filter));
 
         return IP_pool<SIZE>{std::move(data_filter)};
     }
