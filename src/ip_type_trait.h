@@ -1,0 +1,35 @@
+#pragma once
+
+#include <type_traits>
+#include <vector>
+#include <array>
+#include <tuple>
+
+/*
+ структуры, с помощью которых можно понять подходит ли наш контейнер в пул разрешенных:
+ std::vector<int>, std::array<int>, std::tuple<int, ...>, std::string
+*/
+
+template<typename Container>
+struct is_valid_container : std::false_type {};
+
+// специализация для вектора
+template<typename T>
+struct is_valid_container<std::vector<T>> : std::is_integral<T> {};
+
+// специализация для массива
+template<typename T, size_t N>
+struct is_valid_container<std::array<T, N>> : std::is_integral<T> {};
+
+// специализация для тюпла
+template<typename T, typename ...Args>
+struct is_valid_container<std::tuple<T, Args...>> : std::bool_constant <
+    std::is_integral_v<T> and (std::is_integral_v<Args> and ...)
+> {};
+
+// специализация для std::string
+template<>
+struct is_valid_container<std::string> : std::true_type {};
+
+template<typename Container>
+inline constexpr bool is_valid_container_v = is_valid_container<Container>::value;

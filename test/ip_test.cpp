@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <string>
 #include "../src/ip.h"
+#include "../src/ip_type_trait.h"
 
 TEST(IP_TEST, CONSTRUCT_IP_TEST) {
     std::string test_ip = "101.123.11.10";
@@ -36,6 +37,20 @@ TEST(IP_TEST, FILTER) {
     bool cond = (ip_filter.get_data().size() == 1) &&
          ip_filter.get_data()[0].get_data() == std::array<uint8_t, 4>{101, 123, 11, 10};
     EXPECT_TRUE(cond);
+}
+
+TEST(IP_TEST, TYPE_TRAIT) {
+    EXPECT_TRUE(is_valid_container_v<std::vector<int>>);
+    EXPECT_FALSE(is_valid_container_v<std::vector<float>>);
+
+    EXPECT_TRUE((is_valid_container_v<std::array<int, 4>>));
+    EXPECT_FALSE((is_valid_container_v<std::array<float, 4>>));
+
+    EXPECT_TRUE((is_valid_container_v<std::tuple<int, int, int>>));
+    EXPECT_FALSE((is_valid_container_v<std::tuple<int, float, int>>));
+    EXPECT_FALSE((is_valid_container_v<std::tuple<int, int, double>>));
+
+    EXPECT_TRUE(is_valid_container_v<std::string>);
 }
 
 // TEST(IP_TEST, HASH_TEST) {
