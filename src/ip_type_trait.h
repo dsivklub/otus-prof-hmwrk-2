@@ -11,8 +11,14 @@
  std::vector<int>, std::array<int>, std::tuple<int, ...>, std::string
 */
 
-template<typename Container>
+template<typename Container, typename enable = void>
 struct is_valid_container : std::false_type {};
+
+// специализация для целочисленного типа
+template<typename Int>
+struct is_valid_container<
+    Int, std::enable_if_t<std::is_integral_v<Int>>
+> : std:: true_type {};
 
 // специализация для вектора
 template<typename T>
