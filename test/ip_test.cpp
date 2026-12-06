@@ -40,11 +40,18 @@ TEST(IP_TEST, FILTER) {
 }
 
 TEST(IP_TEST, TYPE_TRAIT) {
+    // тестирование прототепирование типов (тип должен быть целочисленным)
     EXPECT_TRUE(is_valid_container_v<std::vector<int>>);
+    EXPECT_TRUE(is_valid_container_v<std::vector<uint8_t>>);
     EXPECT_FALSE(is_valid_container_v<std::vector<float>>);
 
     EXPECT_TRUE((is_valid_container_v<std::array<int, 4>>));
+    EXPECT_TRUE((is_valid_container_v<std::array<uint16_t, 4>>));
     EXPECT_FALSE((is_valid_container_v<std::array<float, 4>>));
+
+    EXPECT_TRUE(is_valid_container_v<std::list<int>>);
+    EXPECT_TRUE(is_valid_container_v<std::list<uint8_t>>);
+    EXPECT_FALSE(is_valid_container_v<std::list<float>>);
 
     EXPECT_TRUE((is_valid_container_v<std::tuple<int, int, int>>));
     EXPECT_FALSE((is_valid_container_v<std::tuple<int, float, int>>));

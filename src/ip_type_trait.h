@@ -2,6 +2,7 @@
 
 #include <type_traits>
 #include <vector>
+#include <list>
 #include <array>
 #include <tuple>
 
@@ -20,6 +21,10 @@ struct is_valid_container<std::vector<T>> : std::is_integral<T> {};
 // специализация для массива
 template<typename T, size_t N>
 struct is_valid_container<std::array<T, N>> : std::is_integral<T> {};
+
+// специализация для связанного списка
+template<typename T>
+struct is_valid_container<std::list<T>> : std::is_integral<T> {};
 
 // специализация для тюпла
 template<typename T, typename ...Args>
