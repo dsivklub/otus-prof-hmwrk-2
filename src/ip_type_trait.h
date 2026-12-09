@@ -5,6 +5,8 @@
 #include <list>
 #include <array>
 #include <tuple>
+#include <string>
+#include <cstddef> // (тут std::size_t)
 
 /*
  структуры, с помощью которых можно понять подходит ли наш контейнер в пул разрешенных:
@@ -25,7 +27,7 @@ template<typename T>
 struct is_valid_container<std::vector<T>> : std::is_integral<T> {};
 
 // специализация для массива
-template<typename T, size_t N>
+template<typename T, std::size_t N>
 struct is_valid_container<std::array<T, N>> : std::is_integral<T> {};
 
 // специализация для связанного списка
@@ -35,7 +37,7 @@ struct is_valid_container<std::list<T>> : std::is_integral<T> {};
 // специализация для тюпла
 template<typename T, typename ...Args>
 struct is_valid_container<std::tuple<T, Args...>> : std::bool_constant <
-    std::is_integral_v<T> and (std::is_integral_v<Args> and ...)
+    std::is_integral_v<T> and (std::is_same_v<T, Args> and ...)
 > {};
 
 // специализация для std::string

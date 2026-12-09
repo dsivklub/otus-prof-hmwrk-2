@@ -26,11 +26,25 @@ jobs:
       - name: Run unit tests
         run: ctest --test-dir build --output-on-failure
 
-      - name: Verify reference MD5 hash
+      # - name: Verify reference MD5 hash
+      #   run: |
+      #     HASH=$(cat ip_filter.tsv | ./build/ip_filter | md5sum | awk '{print $1}')
+      #     echo "Actual hash: $HASH"
+      #     test "$HASH" = "24e7a7b2270daee89c64d3ca5fb3da1a"
+      - name: Verify print_ip output
         run: |
-          HASH=$(cat ip_filter.tsv | ./build/ip_filter | md5sum | awk '{print $1}')
-          echo "Actual hash: $HASH"
-          test "$HASH" = "24e7a7b2270daee89c64d3ca5fb3da1a"
+          ./build/print_ip > actual.txt
+          cat << 'EOF' > expected.txt
+          255
+          0.0
+          127.0.0.1
+          123.45.67.89.101.112.131.41
+          Hello, World!
+          100.200.300.400
+          400.300.200.100
+          123.456.789.0
+          EOF
+          diff -u expected.txt actual.txt
 
       - name: Create .deb package
         run: cmake --build build --target package
