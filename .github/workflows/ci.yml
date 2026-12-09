@@ -2,9 +2,9 @@ name: CI/CD
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, hmwrk4 ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, hmwrk4 ]
 
 permissions:
   contents: write  # нужно для публикации релиза в GitHub Releases
